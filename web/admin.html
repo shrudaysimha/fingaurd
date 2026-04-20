@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyZon | Website Head Security Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--surface);
+            padding: 1.2rem 5%;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+        .logo span { color: var(--accent); }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .live-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        main {
+            padding: 2rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .alerts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--danger);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .alert-time {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .alert-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .detail-item .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.2rem;
+        }
+
+        .detail-item .value {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .alert-explanation {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #fcd34d;
+            background: rgba(245, 158, 11, 0.05);
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 2px solid var(--accent);
+            white-space: pre-wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">Buy<span>Zon</span> Admin</a>
+        <div class="live-indicator">LIVE MONITORING</div>
+    </header>
+
+    <main>
+        <div class="dashboard-header">
+            <h1>Transaction Fraud Alerts</h1>
+            <p>Live stream of transactions blocked by the FinGuard AI system.</p>
+        </div>
+
+        <div class="alerts-container" id="alertsContainer">
+            <div class="empty-state">Waiting for fraud alerts...</div>
+        </div>
+    </main>
+
+    <script>
+        let displayedAlertIds = new Set();
+
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleTimeString() + ' - ' + date.toLocaleDateString();
+        }
+
+        function createAlertCard(alert) {
+            return `
+                <div class="alert-card">
+                    <div class="alert-header">
+                        <div class="alert-title">
+                            Blocked Transaction
+                            <span class="badge">${alert.action}</span>
+                        </div>
+                        <div class="alert-time">${formatTime(alert.timestamp)}</div>
+                    </div>
+                    
+                    <div class="alert-details">
+                        <div class="detail-item">
+                            <div class="label">Customer Name</div>
+                            <div class="value">${alert.customer_name}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Amount Attempted</div>
+                            <div class="value" style="color: var(--accent);">$${alert.amount.toLocaleString()}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Transaction ID</div>
+                            <div class="value" style="font-family: monospace; font-size: 0.85rem;">${alert.transaction_id}</div>
+                        </div>
+                    </div>
+
+                    <div class="alert-explanation">${alert.explanation || "No explanation provided."}</div>
+                </div>
+            `;
+        }
+
+        async function fetchAlerts() {
+            try {
+                const response = await fetch('/api/alerts');
+                const alerts = await response.json();
+                
+                const container = document.getElementById('alertsContainer');
+                
+                if (alerts.length === 0) {
+                    if (displayedAlertIds.size === 0) {
+                        container.innerHTML = '<div class="empty-state">Waiting for fraud alerts...</div>';
+                    }
+                    return;
+                }
+
+                // If this is the first alert, clear empty state
+                if (displayedAlertIds.size === 0) {
+                    container.innerHTML = '';
+                }
+
+                // Reverse to show newest at top since they might come in order
+                // Wait, backend insert(0) puts newest at index 0.
+                // We'll iterate backwards so newest gets prepended last to be at top.
+                
+                for (let i = alerts.length - 1; i >= 0; i--) {
+                    const alert = alerts[i];
+                    if (!displayedAlertIds.has(alert.transaction_id)) {
+                        const cardHtml = createAlertCard(alert);
+                        container.insertAdjacentHTML('afterbegin', cardHtml);
+                        displayedAlertIds.add(alert.transaction_id);
+                    }
+                }
+                
+            } catch (error) {
+                console.error("Error fetching alerts:", error);
+            }
+        }
+
+        // Poll every 2 seconds
+        setInterval(fetchAlerts, 2000);
+        fetchAlerts();
+    </script>
+</body>
+</html>

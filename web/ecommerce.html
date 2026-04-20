@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyZon | The Ultimate Marketplace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+        }
+
+        /* Navbar */
+        nav {
+            background-color: var(--primary);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+            display: flex;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 8px 0 0 8px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-bar button {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 0 8px 8px 0;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-bar button:hover {
+            background-color: #d97706;
+        }
+
+        /* Products Grid */
+        main {
+            padding: 3rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text-main);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-img {
+            height: 220px;
+            background: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .btn-buy {
+            margin-top: auto;
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-buy:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-checkout:hover {
+            background: #d97706;
+        }
+        
+        .btn-checkout:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Result Alert */
+        .result-alert {
+            display: none;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .result-alert.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .result-alert.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#" class="logo">Buy<span>Zon</span></a>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for products, brands and more...">
+            <button>Search</button>
+        </div>
+        <div style="display:flex; gap: 1.5rem; align-items: center; font-weight: 500;">
+            <span>Cart (0)</span>
+            <span>Profile</span>
+        </div>
+    </nav>
+
+    <main>
+        <h2 class="section-title">Trending Electronics</h2>
+        <div class="grid">
+            <!-- Product 1 -->
+            <div class="product-card">
+                <div class="product-img">💻</div>
+                <div class="product-info">
+                    <h3 class="product-title">MacBook Pro M3 Max</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">16-inch, 36GB RAM, 1TB SSD</p>
+                    <div class="product-price">₹2,80,000</div>
+                    <button class="btn-buy" onclick="openCheckout('MacBook Pro M3 Max', 280000)">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="product-card">
+                <div class="product-img">📱</div>
+                <div class="product-info">
+                    <h3 class="product-title">iPhone 15 Pro Titanium</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">256GB Storage, Unlocked</p>
+                    <div class="product-price">₹1,30,000</div>
+                    <button class="btn-buy" onclick="openCheckout('iPhone 15 Pro Titanium', 130000)">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card">
+                <div class="product-img">📸</div>
+                <div class="product-info">
+                    <h3 class="product-title">Sony Alpha A7 IV</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">Mirrorless Camera with 28-70mm Lens</p>
+                    <div class="product-price">₹2,15,000</div>
+                    <button class="btn-buy" onclick="openCheckout('Sony Alpha A7 IV', 215000)">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="product-card">
+                <div class="product-img">🎧</div>
+                <div class="product-info">
+                    <h3 class="product-title">AirPods Max</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">Space Gray, Active Noise Cancelling</p>
+                    <div class="product-price">₹59,000</div>
+                    <button class="btn-buy" onclick="openCheckout('AirPods Max', 59000)">Buy Now</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Secure Checkout</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div style="padding: 1rem; background: #f1f5f9; border-radius: 8px; margin-bottom: 1.5rem;">
+                <div style="font-weight: 600;" id="modalItemName">Item Name</div>
+                <div style="font-weight: 700; color: var(--primary); font-size: 1.2rem; margin-top: 0.5rem;" id="modalItemPrice">₹0</div>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name on Card</label>
+                <input type="text" id="buyerName" placeholder="e.g. John Doe" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none; margin-bottom: 1rem;">
+            </div>
+
+            <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" placeholder="XXXX XXXX XXXX XXXX" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none; margin-bottom: 1rem;">
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label>Expiry Date</label>
+                    <input type="text" placeholder="MM/YY" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none;">
+                </div>
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label>CVV</label>
+                    <input type="text" placeholder="123" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Shipping / Billing Country</label>
+                <select id="buyerCountry" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none;">
+                    <option value="US">United States (US)</option>
+                    <option value="UK">United Kingdom (UK)</option>
+                    <option value="AE">United Arab Emirates (AE)</option>
+                    <option value="PK">Pakistan (PK)</option>
+                    <option value="CH">Switzerland (CH)</option>
+                    <option value="NG">Nigeria (NG)</option>
+                </select>
+            </div>
+
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                <p>💡 <b>Demo Hints:</b></p>
+                <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+                    <li>Use <b>John Doe</b> or <b>Jane Smith</b> for a normal transaction.</li>
+                    <li>Use <b>Dawood Ibrahim</b> to trigger a Sanctions/PEP hit.</li>
+                    <li>Use <b>Money Mule</b> to trigger high-velocity mule detection.</li>
+                    <li>Use any random name to trigger "New User / KYC Pending".</li>
+                </ul>
+            </div>
+
+            <button class="btn-checkout" id="btnConfirm">Confirm Payment</button>
+
+            <div id="resultAlert" class="result-alert"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentAmount = 0;
+
+        function openCheckout(itemName, price) {
+            document.getElementById('modalItemName').textContent = itemName;
+            document.getElementById('modalItemPrice').textContent = '₹' + price.toLocaleString('en-IN');
+            currentAmount = price;
+            
+            document.getElementById('resultAlert').className = 'result-alert';
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        document.getElementById('btnConfirm').addEventListener('click', async () => {
+            const btn = document.getElementById('btnConfirm');
+            const alertBox = document.getElementById('resultAlert');
+            
+            const buyerName = document.getElementById('buyerName').value || 'Unknown';
+            const buyerCountry = document.getElementById('buyerCountry').value;
+            
+            const data = { 
+                name: buyerName, 
+                country: buyerCountry,
+                amount: currentAmount,
+                currency: "INR"
+            };
+
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            alertBox.className = 'result-alert';
+
+            try {
+                const response = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alertBox.className = 'result-alert success';
+                    alertBox.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:1.2rem;">✅</span>
+                            <strong style="color:#166534;">Payment Successful</strong>
+                        </div>
+                        <div style="font-size:0.9rem; color:#15803d; margin-bottom:10px;">Transaction ID: \${result.transaction_id}</div>
+                        <div style="border-top:1px solid #bbf7d0; padding-top:8px; display:flex; align-items:center; gap:6px; font-size:0.8rem; color:#166534; font-weight:600;">
+                            🛡️ Secured by FinGuard AI
+                        </div>`;
+                } else {
+                    alertBox.className = 'result-alert error';
+                    alertBox.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:1.2rem;">🚫</span>
+                            <strong style="color:#991b1b;">Transaction Blocked</strong>
+                        </div>
+                        <div style="font-size:0.9rem; color:#b91c1c; margin-bottom:10px;">\${result.message}</div>
+                        <div style="font-family:monospace; background:rgba(254,226,226,0.5); padding:8px; border-radius:4px; font-size:0.8rem; color:#7f1d1d; margin-bottom:10px;">
+                            \${result.explanation}
+                        </div>
+                        <div style="border-top:1px solid #fecaca; padding-top:8px; display:flex; align-items:center; gap:6px; font-size:0.8rem; color:#991b1b; font-weight:600;">
+                            🛡️ Intercepted by FinGuard AI
+                        </div>`;
+                }
+            } catch (error) {
+                alertBox.className = 'result-alert error';
+                alertBox.innerHTML = 'System error occurred.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Confirm Payment';
+            }
+        });
+    </script>
+</body>
+</html>
