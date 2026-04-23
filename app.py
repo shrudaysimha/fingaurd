@@ -205,6 +205,11 @@ def ecommerce():
     return render_template("ecommerce.html")
 
 
+@app.route("/batch")
+def batch_page():
+    return render_template("batch.html")
+
+
 @app.route("/admin")
 def admin():
     return render_template("admin.html")
@@ -213,6 +218,91 @@ def admin():
 @app.route("/api/alerts")
 def get_alerts():
     return jsonify(RECENT_ALERTS)
+
+
+@app.route("/api/batch", methods=["POST"])
+def batch_investigate():
+    transactions_data = request.json
+    if not isinstance(transactions_data, list):
+        return jsonify({"error": "Input must be a JSON array of transactions"}), 400
+
+    results = []
+    for data in transactions_data:
+        buyer_name = data.get("name", "").strip()
+        user_profile = MOCK_USERS.get(buyer_name, {
+            "account_id": f"ACC_NEW_{hash(buyer_name) % 10000}",
+            "residence_country": data.get("country", "US"),
+            "kyc_status": "pending",
+            "account_age_days": 1,
+            "avg_monthly_txn_amount": 0,
+            "occupation": "unknown",
+            "pep_flag": False
+        })
+
+        txn = Transaction(
+            transaction_id="TXN_" + datetime.now().strftime("%Y%m%d%H%M%S") + f"_{len(results)}",
+            account_id=user_profile["account_id"],
+            amount=float(data.get("amount", 0)),
+            currency=data.get("currency", "INR"),
+            country=data.get("country", "US"),
+            merchant_category="ecommerce",
+            timestamp=datetime.now(timezone.utc),
+            channel="online",
+        )
+
+        customer = CustomerProfile(
+            account_id=txn.account_id,
+            name=buyer_name,
+            country_of_residence=user_profile["residence_country"],
+            kyc_status=user_profile["kyc_status"],
+            account_age_days=user_profile["account_age_days"],
+            avg_monthly_txn_amount=user_profile["avg_monthly_txn_amount"],
+            occupation=user_profile["occupation"],
+            pep_flag=user_profile["pep_flag"],
+        )
+
+        ctx = orchestrator.investigate(txn, customer)
+        
+        # Determine status similarly to checkout
+        if ctx.recommended_action.value not in ["PASS", "MONITOR"] or customer.kyc_status != "verified" or customer.pep_flag:
+            alert = {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "customer_name": customer.name,
+                "amount": txn.amount,
+                "status": "blocked",
+                "action": ctx.recommended_action.value,
+                "explanation": ctx.explanation,
+                "transaction_id": txn.transaction_id
+            }
+            RECENT_ALERTS.insert(0, alert)
+            if len(RECENT_ALERTS) > 50:
+                RECENT_ALERTS.pop()
+
+            results.append({
+                "name": buyer_name,
+                "amount": txn.amount,
+                "currency": txn.currency,
+                "transaction_id": txn.transaction_id,
+                "action": ctx.recommended_action.value,
+                "risk_level": ctx.risk_level.value,
+                "fraud_risk_score": ctx.risk_score,
+                "status": "blocked",
+                "message": ctx.explanation.split("\n")[0] if ctx.explanation else "Blocked"
+            })
+        else:
+            results.append({
+                "name": buyer_name,
+                "amount": txn.amount,
+                "currency": txn.currency,
+                "transaction_id": txn.transaction_id,
+                "action": ctx.recommended_action.value,
+                "risk_level": ctx.risk_level.value,
+                "fraud_risk_score": ctx.risk_score,
+                "status": "success",
+                "message": "Transaction appears legitimate."
+            })
+
+    return jsonify(results)
 
 
 

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyZon | Batch Transaction Processing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--surface);
+            padding: 1.2rem 5%;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+        .logo span { color: var(--warning); }
+
+        main {
+            padding: 2rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .input-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn-process {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-process:hover {
+            background: #2563eb;
+        }
+        
+        .btn-process:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: rgba(0,0,0,0.2);
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .badge.pass { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .badge.monitor { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .badge.block { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .badge.escalate { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">Buy<span>Zon</span> Admin</a>
+        <div style="color: var(--text-muted); font-weight: 500;">Batch Investigator</div>
+    </header>
+
+    <main>
+        <div class="dashboard-header">
+            <h1>Batch Transaction Processing</h1>
+            <p>Paste a JSON list of transactions to automatically identify anomalies.</p>
+        </div>
+
+        <div class="input-section">
+            <textarea id="jsonInput" placeholder='[
+    {
+        "name": "John Doe",
+        "amount": 200,
+        "country": "US",
+        "currency": "USD"
+    },
+    {
+        "name": "Money Mule",
+        "amount": 50000,
+        "country": "US",
+        "currency": "USD"
+    }
+]'></textarea>
+            <button class="btn-process" id="processBtn" onclick="processBatch()">Run Batch Analysis</button>
+        </div>
+
+        <div id="resultsSection" style="display: none;">
+            <h2 style="margin-bottom: 1rem; font-size: 1.4rem;">Analysis Results</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Amount</th>
+                        <th>Transaction ID</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Action</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        async function processBatch() {
+            const input = document.getElementById('jsonInput').value;
+            const btn = document.getElementById('processBtn');
+            const tbody = document.getElementById('resultsBody');
+            
+            try {
+                const transactions = JSON.parse(input);
+                if (!Array.isArray(transactions)) throw new Error("Input must be a JSON array.");
+                
+                btn.disabled = true;
+                btn.textContent = 'Processing...';
+                
+                const response = await fetch('/api/batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(transactions)
+                });
+                
+                const results = await response.json();
+                
+                tbody.innerHTML = '';
+                results.forEach(res => {
+                    const tr = document.createElement('tr');
+                    
+                    const actionClass = res.action ? res.action.toLowerCase() : 'pass';
+                    const riskLevelClass = res.risk_level ? res.risk_level.toLowerCase() : 'low';
+                    
+                    tr.innerHTML = `
+                        <td><strong>${res.name}</strong></td>
+                        <td>${res.amount} ${res.currency || 'INR'}</td>
+                        <td style="font-family: monospace; font-size: 0.85rem;">${res.transaction_id || 'N/A'}</td>
+                        <td>${res.fraud_risk_score !== undefined ? res.fraud_risk_score.toFixed(3) : 'N/A'}</td>
+                        <td><span class="badge ${riskLevelClass === 'high' || riskLevelClass === 'critical' ? 'block' : (riskLevelClass === 'medium' ? 'monitor' : 'pass')}">${res.risk_level}</span></td>
+                        <td><span class="badge ${actionClass}">${res.action}</span></td>
+                        <td style="font-size: 0.85rem; color: var(--text-muted); max-width: 300px;">${res.message || 'No issues found'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                
+                document.getElementById('resultsSection').style.display = 'block';
+                
+            } catch (err) {
+                alert("Invalid JSON or Server Error: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run Batch Analysis';
+            }
+        }
+    </script>
+</body>
+</html>
