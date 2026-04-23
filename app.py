@@ -171,7 +171,7 @@ def checkout():
     ctx = orchestrator.investigate(txn, customer)
     
     # Block the checkout based on orchestrator's recommendation or KYC/PEP status
-    if ctx.recommended_action.value != "PASS" or customer.kyc_status != "verified" or customer.pep_flag:
+    if ctx.recommended_action.value not in ["PASS", "MONITOR"] or customer.kyc_status != "verified" or customer.pep_flag:
         alert = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "customer_name": customer.name,
